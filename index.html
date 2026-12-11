@@ -227,7 +227,10 @@
       .boxitem .nm{ font-weight:700; font-size:.95rem; }
       .boxitem .qty{ color:var(--gold); font-family:"Noto Serif TC",serif; font-size:1.2rem; }
       .boxitem .ds{ color:var(--faint); font-size:.78rem; min-height:2.4em; }
-      .boxitem button{ margin-top:8px; width:100%; }
+      .boxitem .cap{ color:var(--gold); font-size:.74rem; font-weight:700; letter-spacing:.06em; margin-top:2px; }
+      .boxctl{ display:flex; gap:8px; margin-top:10px; align-items:stretch; }
+      .boxctl button{ flex:1; }
+      .boxctl button:disabled{ opacity:.4; cursor:default; }
       .toast{
         position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none;
@@ -331,7 +334,7 @@
         <a href="#wishes">祈願牆</a>
         <a href="#hints">防劇透提示</a>
         <a href="#daily">每日祈願</a>
-        <a href="#box">道具箱</a>
+        <a href="#box">物資紀錄</a>
         <a href="#photo">冒險相框</a>
         <a href="#stats">成就統計</a>
         <a href="#backup">進度備份</a>
@@ -443,8 +446,8 @@
       <!-- ============ DAILY + BOX ============ -->
       <section id="daily">
         <div class="sec-head">
-          <h2><span class="no">伍</span>每日祈願 · 道具箱</h2>
-          <span class="hint">每天一張祈願牌；道具箱可以把道具「送」給朋友（複製贈送訊息）。</span>
+          <h2><span class="no">伍</span>每日祈願 · 物資紀錄</h2>
+          <span class="hint">每天一張祈願牌；物資紀錄只記你在紡絡實際持有的關鍵物資，方便規劃升級與打造要留多少。</span>
         </div>
         <div class="thread"></div>
         <div class="cols">
@@ -467,7 +470,7 @@
           </div>
         </div>
         <div id="box" style="padding-top:22px;">
-          <div class="catbar" style="margin-top:0;"><h3>道具箱</h3><span class="count">點「送給朋友」會複製一段贈送訊息</span></div>
+          <div class="catbar" style="margin-top:0;"><h3>物資紀錄</h3><span class="count">用 ＋／－ 記錄目前持有量 · 稀有物資附全遊戲上限提醒</span></div>
           <div class="boxgrid" id="boxGrid"></div>
         </div>
       </section>
@@ -523,7 +526,7 @@
         </div>
         <div class="thread"></div>
         <div class="panel">
-          <p class="note">匯出會把目前的勾選、計數、念珠錢包、死亡紀錄、道具箱數量、購物清單、每日祈願領取狀態與相框文字，下載成一個 JSON 檔案。到另一台裝置打開本頁後，用「匯入備份」選那個檔案，就能接著玩。匯入會覆蓋目前進度，所以會先請你確認一次。</p>
+          <p class="note">匯出會把目前的勾選、計數、念珠錢包、死亡紀錄、物資紀錄數量、購物清單、每日祈願領取狀態與相框文字，下載成一個 JSON 檔案。到另一台裝置打開本頁後，用「匯入備份」選那個檔案，就能接著玩。匯入會覆蓋目前進度，所以會先請你確認一次。</p>
           <div class="backup-actions">
             <button class="btn gold" id="exportBtn" type="button">匯出進度備份（JSON）</button>
             <label class="btn" for="importInput" role="button">匯入備份…</label>
@@ -746,13 +749,13 @@
     ];
 
     var BOX_ITEMS = [
-      {id:"necklace", nm:"念珠項鏈", qty:2, ds:"到商店或祈願牆拆開，換成一把念珠。"},
-      {id:"heavy", nm:"沉甸甸的念珠項鏈", qty:1, ds:"狩獵祈願的獎勵，價值比普通項鏈更高。"},
-      {id:"key", nm:"簡易鑰匙", qty:1, ds:"全紡絡只有 4 把，開鎖前先想清楚。"},
-      {id:"oil", nm:"蒼白油", qty:1, ds:"全遊戲只有 3 瓶，針匠升級在等它。"},
-      {id:"brew", nm:"跳蚤秘釀", qty:3, ds:"短暫提升移動與攻擊速度。"},
-      {id:"metal", nm:"製造金屬", qty:1, ds:"全紡絡只有 8 塊，打造工具的關鍵材料。"},
-      {id:"shards", nm:"甲殼碎片", qty:250, ds:"在長椅補充紅色工具的彈藥。"}
+      {id:"necklace", nm:"念珠項鏈", qty:0, cap:"死亡不掉落", ds:"先存著別急著拆；身上念珠不夠付車費或買東西時，再到商店拆開換念珠。"},
+      {id:"heavy", nm:"沉甸甸的念珠項鏈", qty:0, cap:"死亡不掉落", ds:"狩獵祈願的獎勵，價值比普通項鏈更高，一樣留到真的要花大錢時再拆。"},
+      {id:"key", nm:"簡易鑰匙", qty:0, cap:"全遊戲只有 4 把", ds:"高庭念珠炮等鎖門會用到，開鎖前先確認門後是不是你現在最需要的東西。"},
+      {id:"oil", nm:"蒼白油", qty:0, cap:"全遊戲只有 3 瓶", ds:"針匠升級織針與部分打造共用，數量記清楚，花掉一瓶就少一瓶。"},
+      {id:"brew", nm:"跳蚤秘釀", qty:0, cap:"紅色工具 · 找齊 5 隻跳蚤取得", ds:"喝下短暫提升移動與攻擊速度，菁英戰前再用，別在趕路時浪費。"},
+      {id:"metal", nm:"製造金屬", qty:0, cap:"全遊戲只有 8 塊", ds:"熔爐之女與第十二席建築師打造工具的關鍵材料，先留給還沒做的工具。"},
+      {id:"shards", nm:"甲殼碎片", qty:0, step:10, cap:"貨幣 · 上限 400", ds:"在長椅補充紅色工具彈藥用；記個大概數量就好，這格一次加減 10。"}
     ];
     </script>
 
@@ -1192,38 +1195,39 @@ wrap.appendChild(b);
 });
 }
 
-/* ================= 道具箱 ================= */
+/* ================= 物資紀錄（只記絲之歌實際持有量，無贈送／傳送功能） ================= */
 function renderBox(){
 var g = $("boxGrid"); g.innerHTML = "";
 BOX_ITEMS.forEach(function(it){
 var card = el("div", "boxitem");
 card.appendChild(el("div", "nm", it.nm));
-var q = el("div", "qty", "× " + boxQty[it.id]); q.id = "qty-" + it.id;
+if(it.cap) card.appendChild(el("div", "cap", it.cap));
+var q = el("div", "qty", "持有 × " + boxQty[it.id]); q.id = "qty-" + it.id;
 card.appendChild(q);
 card.appendChild(el("div", "ds", it.ds));
-var b = el("button", "btn gold", "送給朋友"); b.type = "button";
-b.disabled = boxQty[it.id] <= 0;
-b.addEventListener("click", function(){ giftItem(it);});
-card.appendChild(b);
+var step = it.step || 1;
+var ctl = el("div", "boxctl");
+var minus = el("button", "btn", step > 1? "－ " + step: "－ 用掉／拆開"); minus.type = "button";
+minus.disabled = boxQty[it.id] <= 0;
+minus.setAttribute("aria-label", it.nm + " 減少 " + step);
+minus.addEventListener("click", function(){
+if(boxQty[it.id] <= 0) return;
+boxQty[it.id] = Math.max(0, boxQty[it.id] - step);
+saveProgress();
+renderBox();
+});
+var plus = el("button", "btn gold", step > 1? "＋ " + step: "＋ 取得"); plus.type = "button";
+plus.setAttribute("aria-label", it.nm + " 增加 " + step);
+plus.addEventListener("click", function(){
+boxQty[it.id] = Math.min(9999, boxQty[it.id] + step);
+saveProgress();
+renderBox();
+});
+ctl.appendChild(minus);
+ctl.appendChild(plus);
+card.appendChild(ctl);
 g.appendChild(card);
 });
-}
-function giftItem(it){
-if(boxQty[it.id] <= 0) return;
-boxQty[it.id]--;
-saveProgress();
-$("qty-" + it.id).textContent = "× " + boxQty[it.id];
-var msg = "我在玩《空洞騎士：絲之歌》，從紡絡的道具箱送你一份！" + it.ds + " —— 絲之歌冒險筆記";
-function ok(){ toast("已複製贈送訊息，貼給朋友吧：「" + it.nm + "」送出了。"); renderBox();}
-function fail(){ toast("已送出「" + it.nm + "」，但瀏覽器不允許自動複製訊息。"); renderBox();}
-if(navigator.clipboard && navigator.clipboard.writeText){
-navigator.clipboard.writeText(msg).then(ok, fail);
-} else {
-var ta = document.createElement("textarea");
-ta.value = msg; document.body.appendChild(ta); ta.select();
-try{ document.execCommand("copy"); ok();}catch(e){ fail();}
-document.body.removeChild(ta);
-}
 }
 
 /* ================= 相框 ================= */
